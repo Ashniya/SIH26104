@@ -1,8 +1,8 @@
-# VaniTrust AI (वाणीTrust)
+
 ### AI-Powered Real-Time Voice Cloning Impersonation Defense & Multimodal Trust Platform
 
 **Problem Statement Code:** SIH26104  
-**Product Name:** **VaniTrust AI** (*from Sanskrit "Vāṇī" / वाणी meaning Voice/Speech, and "Trust" for cryptographic non-repudiation*)  
+
 **Design Language:** High-Contrast, Minimalist White Aesthetic (Stripe / Linear / Apple Enterprise Style)
 
 ---
@@ -11,7 +11,7 @@
 
 Voice cloning technology (ElevenLabs, Tortoise-TTS, VALL-E, XTTS-v2, RVC) allows malicious actors to clone a person's voice using as little as 3 seconds of reference audio. Traditional detection solutions merely answer *"Is this file AI-generated?"* after a crime has occurred. 
 
-**VaniTrust AI** is a real-time, proactive voice security system engineered for live VoIP telephony, financial desks, and high-risk communications. It operates in **sub-100ms streaming windows** to:
+**Vero** is a real-time, proactive voice security system engineered for live VoIP telephony, financial desks, and high-risk communications. It operates in **sub-100ms streaming windows** to:
 1. **Detect** synthetic voice artifacts on live telephony streams before fraud happens.
 2. **Contextualize** caller intent (e.g. urgent ₹2 lakh RTGS transfers, CEO pretexting, OTP harvesting).
 3. **Verify** speaker identity continuously and through dynamic challenge-phrases against privacy-preserving biometric hashes.
@@ -22,7 +22,7 @@ Voice cloning technology (ElevenLabs, Tortoise-TTS, VALL-E, XTTS-v2, RVC) allows
 
 ## 2. Recommended Tech Stack Consolidation
 
-To prevent tool sprawl while ensuring enterprise-grade scalability, VaniTrust AI consolidates the architecture into a unified, high-performance stack:
+To prevent tool sprawl while ensuring enterprise-grade scalability, vero consolidates the architecture into a unified, high-performance stack:
 
 | Component | Technology | Rationale |
 | :--- | :--- | :--- |
@@ -38,14 +38,14 @@ To prevent tool sprawl while ensuring enterprise-grade scalability, VaniTrust AI
 ## 3. Core Features & Strategic Differentiators
 
 ### Feature 1: Context-Aware Impersonation Detection (Urgency & Financial Scam Engine)
-Standard detectors miss human-sounding AI clones. VaniTrust pairs acoustic probability with a rules-based context engine detecting high-risk triggers:
+Standard detectors miss human-sounding AI clones. Vero pairs acoustic probability with a rules-based context engine detecting high-risk triggers:
 - *"Transfer ₹2 lakh immediately via RTGS to the new vendor"*
 - *"I am the CEO, I changed my phone number due to an emergency"*
 - *"Cyber Crime Branch / Police digital arrest: share your OTP"*
 - Generates composite risk scores: `(0.50 * Synthetic_Prob) + (0.50 * Intent_Risk)`
 
 ### Feature 2: Continuous Voice Identity Monitoring (Mid-Call Speaker Switch)
-Tracks voice acoustic centroids across 15-second windows throughout the call. If an authentic human initiates a call and an AI clone takes over at second 30 (or vice versa), VaniTrust alerts the user to an unauthorized **voice substitution attack**.
+Tracks voice acoustic centroids across 15-second windows throughout the call. If an authentic human initiates a call and an AI clone takes over at second 30 (or vice versa), Vero alerts the user to an unauthorized **voice substitution attack**.
 
 ### Feature 3: Indian Multilingual Voice-Clone Robustness
 Specifically tested and benchmarked on Indian accents and vernacular languages:
@@ -58,7 +58,7 @@ Specifically tested and benchmarked on Indian accents and vernacular languages:
 - Resilient to noisy phone-call compression: **AMR-WB (12.65 kbps)**, **G.711 μ-law (64 kbps)**, and **Opus (16 kbps)**.
 
 ### Feature 4: Active Verification Challenge (Dynamic Ephemeral Phrases)
-When suspicious activity occurs, VaniTrust issues a cryptographically random, 60-second phrase (e.g. *"Silver Falcon 82"*). The caller's voice is evaluated simultaneously for:
+When suspicious activity occurs, Vero issues a cryptographically random, 60-second phrase (e.g. *"Silver Falcon 82"*). The caller's voice is evaluated simultaneously for:
 1. Spoken phrase accuracy
 2. Acoustic match against the enrolled speaker's anchor hash
 3. Organic biological liveness (absence of replay/TTS latency)
@@ -86,7 +86,7 @@ Correlates video facial landmarks (468 points) and mouth viseme contours with th
 ## 4. Repository Structure
 
 ```
-VaniTrust/
+Vero/
 ├── backend/
 │   ├── app/
 │   │   ├── main.py                  # FastAPI service with WebSockets & REST APIs
@@ -165,7 +165,7 @@ Open `http://localhost:5173` in your browser.
 
 ## 6. Competitive Advantage Over Existing Solutions
 
-| Dimension | Pindrop | Reality Defender | Resemble AI | **VaniTrust AI** |
+| Dimension | Pindrop | Reality Defender | Resemble AI | **Vero AI** |
 | :--- | :--- | :--- | :--- | :--- |
 | **Real-Time Voice Detection** | Yes (Contact Center) | API-based | API-based | **Yes (<80ms Streaming Chunks)** |
 | **Context-Aware Fraud Rules** | Proprietary Call Center | None (Audio Only) | None | **Yes (Indian Banking & CEO Wire)** |
