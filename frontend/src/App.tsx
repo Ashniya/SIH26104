@@ -1,17 +1,30 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { HomeOverviewView } from './components/HomeOverviewView';
 import { UnifiedInspectionHub } from './components/UnifiedInspectionHub';
 import { IdentityVerificationView } from './components/IdentityVerificationView';
 import { MultimodalFusionView } from './components/MultimodalFusionView';
+import { IntelligenceGraphView } from './components/IntelligenceGraphView';
+import { SecurityAlertsView } from './components/SecurityAlertsView';
+import { MultilingualBenchmarkView } from './components/MultilingualBenchmarkView';
 import { AuditComplianceView } from './components/AuditComplianceView';
+import { SettingsPrivacyView } from './components/SettingsPrivacyView';
 import { FloatingCameraPip } from './components/FloatingCameraPip';
 import { CameraProvider, useCamera } from './services/CameraContext';
+import { sessionStore, SecurityAlert } from './services/sessionStore';
 import { Square, CheckCircle2 } from 'lucide-react';
 
 const MainLayout: React.FC = () => {
   const [activeTab, setActiveTab] = useState<string>('overview');
+  const [alerts, setAlerts] = useState<SecurityAlert[]>(() => sessionStore.getAlerts());
   const { isCameraActive, cameraTime, stopCamera } = useCamera();
+
+  useEffect(() => {
+    const unsub = sessionStore.subscribe(() => {
+      setAlerts(sessionStore.getAlerts());
+    });
+    return unsub;
+  }, []);
 
   const formatCameraTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -25,19 +38,27 @@ const MainLayout: React.FC = () => {
       case 'inspection': return 'Unified Live Inspection Hub';
       case 'identity': return 'Identity & Verification';
       case 'multimodal': return 'Multimodal Fusion (Video + Lip-Sync)';
-      case 'audit': return 'Audit & Compliance';
+      case 'network': return 'Voice Fraud Intelligence Graph';
+      case 'alerts': return 'Security Incident Alerts';
+      case 'benchmark': return 'Indian Multilingual & Codec Benchmark';
+      case 'audit': return 'Audit & Cryptographic Compliance';
+      case 'settings': return 'Settings & Data Governance';
       default: return 'VERO Deepfake Defense';
     }
   };
 
   return (
     <div className="min-h-screen bg-slate-50/50 flex font-sans text-slate-900 selection:bg-blue-100">
-      {/* Clean 5-Tab Sidebar */}
-      <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+      {/* Sidebar with all features organized cleanly */}
+      <Sidebar 
+        activeTab={activeTab} 
+        setActiveTab={setActiveTab} 
+        activeThreatCount={alerts.filter(a => a.status === 'Active').length}
+      />
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Header Bar matching screenshot */}
+        {/* Top Header Bar */}
         <header className="h-20 bg-white border-b border-slate-200/80 px-8 flex items-center justify-between sticky top-0 z-20">
           <div>
             <h2 className="text-base font-bold text-slate-900 tracking-tight">
@@ -45,7 +66,7 @@ const MainLayout: React.FC = () => {
             </h2>
           </div>
 
-          {/* Right Header Badges matching screenshot */}
+          {/* Right Header Status Badges */}
           <div className="flex items-center space-x-3 text-xs">
             {/* Camera Active Badge if recording */}
             {isCameraActive && (
@@ -69,13 +90,22 @@ const MainLayout: React.FC = () => {
           </div>
         </header>
 
-        {/* Page Views Container */}
+        {/* Page Views Container with Smooth Animation */}
         <main className="flex-1 max-w-6xl w-full mx-auto p-8">
           {activeTab === 'overview' && <HomeOverviewView onNavigate={setActiveTab} />}
           {activeTab === 'inspection' && <UnifiedInspectionHub />}
           {activeTab === 'identity' && <IdentityVerificationView />}
           {activeTab === 'multimodal' && <MultimodalFusionView />}
+          {activeTab === 'network' && <IntelligenceGraphView />}
+          {activeTab === 'alerts' && (
+            <SecurityAlertsView 
+              alerts={alerts} 
+              onOpenSession={() => setActiveTab('inspection')} 
+            />
+          )}
+          {activeTab === 'benchmark' && <MultilingualBenchmarkView />}
           {activeTab === 'audit' && <AuditComplianceView />}
+          {activeTab === 'settings' && <SettingsPrivacyView />}
         </main>
 
         {/* Floating Picture-in-Picture Camera Widget when user navigates away */}

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { 
   Camera, 
   CameraOff, 
@@ -20,13 +20,9 @@ export const MultimodalFusionView: React.FC = () => {
     lipSyncLag, 
     blinkRate, 
     deepfakeIndex, 
-    facialMeshStatus 
+    facialMeshStatus,
+    cameraError
   } = useCamera();
-
-  // Attach video stream to ref on mount if active
-  useEffect(() => {
-    // handled inside CameraContext
-  }, [isCameraActive]);
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
@@ -58,6 +54,14 @@ export const MultimodalFusionView: React.FC = () => {
             )}
           </div>
 
+          {/* Camera Permission Alert if rejected */}
+          {cameraError && (
+            <div className="p-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-xs flex items-center space-x-2">
+              <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
+              <span>Camera notice: {cameraError}. Simulated feed active for inspection testing.</span>
+            </div>
+          )}
+
           {/* Main Camera Video Viewport */}
           <div className="relative aspect-video bg-slate-950 rounded-xl overflow-hidden flex items-center justify-center border border-slate-900">
             <video
@@ -73,7 +77,7 @@ export const MultimodalFusionView: React.FC = () => {
                 <Camera className="h-10 w-10 text-slate-600 mx-auto stroke-[1.5]" />
                 <div className="text-xs text-slate-400 font-semibold">Camera is currently inactive</div>
                 <div className="text-[11px] text-slate-500">
-                  Click 'Start Camera' above to begin real-time deepfake & lip-sync inspection.
+                  Click 'Start Camera' above to prompt browser permission and begin real-time deepfake & lip-sync inspection.
                 </div>
               </div>
             )}
