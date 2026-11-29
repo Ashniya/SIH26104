@@ -49,39 +49,48 @@ export const HomeOverviewView: React.FC<HomeOverviewProps> = ({ onNavigate }) =>
         </div>
       </div>
 
-      {/* 3 Steps Explainer */}
-      <div>
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono mb-3">
-          How VERO works in 3 steps
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-white border border-slate-200/90 rounded-xl p-5 space-y-2 shadow-xs">
-            <div className="flex items-center space-x-2 text-xs font-bold text-slate-900">
-              <span className="h-6 w-6 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-mono">1</span>
-              <span>1. Detect</span>
+      {/* Quick Launch Action Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div 
+          onClick={() => onNavigate('inspection')}
+          className="bg-white border border-slate-200/90 hover:border-blue-400/80 rounded-2xl p-6 space-y-4 shadow-xs hover:shadow-md transition-all cursor-pointer group"
+        >
+          <div className="flex items-center justify-between">
+            <div className="h-10 w-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+              <Radio className="h-5 w-5" />
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Analyzes live microphone or uploaded audio for neural vocoder artifacts (ElevenLabs, RVC, HiFi-GAN) and scans speech for financial scam intent.
+            <span className="flex items-center text-xs font-semibold text-blue-600 group-hover:translate-x-1 transition-transform">
+              Launch Scanner <ArrowRight className="h-4 w-4 ml-1" />
+            </span>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-slate-900 group-hover:text-blue-600 transition">
+              Live Voice Clone & Scam Scanner
+            </h3>
+            <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
+              Test live microphone speech or upload an audio clip to detect AI voice cloning (ElevenLabs, RVC) and scan for financial wire scam triggers in real time.
             </p>
           </div>
+        </div>
 
-          <div className="bg-white border border-slate-200/90 rounded-xl p-5 space-y-2 shadow-xs">
-            <div className="flex items-center space-x-2 text-xs font-bold text-slate-900">
-              <span className="h-6 w-6 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-mono">2</span>
-              <span>2. Verify</span>
+        <div 
+          onClick={() => onNavigate('multimodal')}
+          className="bg-white border border-slate-200/90 hover:border-blue-400/80 rounded-2xl p-6 space-y-4 shadow-xs hover:shadow-md transition-all cursor-pointer group"
+        >
+          <div className="flex items-center justify-between">
+            <div className="h-10 w-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <Video className="h-5 w-5" />
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Issues a 60-second live challenge phrase to defeat pre-recorded clips, tracks mid-call speaker swaps, and checks video lip-sync alignment.
-            </p>
+            <span className="flex items-center text-xs font-semibold text-indigo-600 group-hover:translate-x-1 transition-transform">
+              Open Camera <ArrowRight className="h-4 w-4 ml-1" />
+            </span>
           </div>
-
-          <div className="bg-white border border-slate-200/90 rounded-xl p-5 space-y-2 shadow-xs">
-            <div className="flex items-center space-x-2 text-xs font-bold text-slate-900">
-              <span className="h-6 w-6 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-mono">3</span>
-              <span>3. Protect</span>
-            </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Outputs a plain-English verdict with recommended action and seals a tamper-proof SHA-256 receipt on Ethereum Sepolia.
+          <div>
+            <h3 className="text-base font-bold text-slate-900 group-hover:text-indigo-600 transition">
+              Video & Lip-Sync Liveness
+            </h3>
+            <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
+              Open your webcam to inspect face-swap anomalies, blink timing, and audio-video lip-sync match. Leaves a floating camera preview if you switch pages.
             </p>
           </div>
         </div>

@@ -91,7 +91,7 @@ const MainLayout: React.FC = () => {
         </header>
 
         {/* Page Views Container with Smooth Animation */}
-        <main className="flex-1 max-w-6xl w-full mx-auto p-8">
+        <main className="flex-1 max-w-6xl w-full mx-auto p-8 page-transition" key={activeTab}>
           {activeTab === 'overview' && <HomeOverviewView onNavigate={setActiveTab} />}
           {activeTab === 'inspection' && <UnifiedInspectionHub />}
           {activeTab === 'identity' && <IdentityVerificationView />}

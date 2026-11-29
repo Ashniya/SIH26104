@@ -41,11 +41,11 @@ export const IdentityVerificationView: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left: 1. Active Challenge Phrase (6 cols) */}
+        {/* Left: Active Challenge Phrase (6 cols) */}
         <div className="lg:col-span-6 bg-white border border-slate-200/90 rounded-2xl p-6 space-y-5 shadow-xs">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">1. Active Challenge Phrase</h3>
+              <h3 className="text-sm font-bold text-slate-900">Active Challenge Phrase</h3>
               <p className="text-xs text-slate-500">Defeats pre-recorded clips with live presence</p>
             </div>
             <span className="px-2.5 py-0.5 rounded text-[11px] font-bold font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 flex items-center space-x-1">
@@ -92,12 +92,12 @@ export const IdentityVerificationView: React.FC = () => {
           </button>
         </div>
 
-        {/* Right: 2. Speaker Monitoring (6 cols) */}
+        {/* Right: Speaker Monitoring (6 cols) */}
         <div className="lg:col-span-6 bg-white border border-slate-200/90 rounded-2xl p-6 space-y-5 shadow-xs">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">2. Speaker Monitoring</h3>
-              <p className="text-xs text-slate-500">Checks if second 10 matches second 40 mid-call</p>
+              <h3 className="text-sm font-bold text-slate-900">Continuous Speaker Monitoring</h3>
+              <p className="text-xs text-slate-500">Detects if speaker changes during an ongoing call</p>
             </div>
             <span className={`px-2.5 py-0.5 rounded text-[11px] font-bold font-mono flex items-center space-x-1 ${
               isSpeakerShift 

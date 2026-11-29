@@ -308,11 +308,11 @@ export const UnifiedInspectionHub: React.FC = () => {
 
       {/* Two Column Workspaces: 1. Live Voice Detection & 2. Context-Aware Fraud Engine */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left: 1. Live Voice Detection (6 cols) */}
+        {/* Left: Live Voice Detection (6 cols) */}
         <div className="lg:col-span-6 bg-white border border-slate-200/90 rounded-2xl p-6 space-y-4 shadow-xs">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">1. Live Voice Detection</h3>
+              <h3 className="text-sm font-bold text-slate-900">Live Voice Clone Detection</h3>
               <p className="text-xs text-slate-500">Live microphone stream or audio file upload</p>
             </div>
             <span className="font-mono text-[10px] text-slate-400">16 kHz PCM</span>
@@ -320,21 +320,27 @@ export const UnifiedInspectionHub: React.FC = () => {
 
           {/* Action Buttons */}
           <div className="flex items-center space-x-2">
-            <button
-              onClick={toggleRecording}
-              className={`flex-1 flex items-center justify-center space-x-2 py-2.5 rounded-xl text-xs font-semibold transition ${
-                isRecording 
-                  ? 'bg-red-600 hover:bg-red-700 text-white animate-pulse' 
-                  : 'bg-blue-600 hover:bg-blue-700 text-white'
-              }`}
-            >
-              {isRecording ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-              <span>{isRecording ? 'Listening (Click to Stop)...' : 'Listen via Microphone'}</span>
-            </button>
+            {isRecording ? (
+              <button
+                onClick={stopMicStream}
+                className="flex-1 flex items-center justify-center space-x-2 py-2.5 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white shadow-xs transition"
+              >
+                <div className="h-2.5 w-2.5 bg-white rounded-xs"></div>
+                <span>Stop Recording</span>
+              </button>
+            ) : (
+              <button
+                onClick={startMicStream}
+                className="flex-1 flex items-center justify-center space-x-2 py-2.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition"
+              >
+                <Mic className="h-4 w-4" />
+                <span>Record Voice</span>
+              </button>
+            )}
 
             <label className="flex items-center space-x-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer transition">
               <Upload className="h-4 w-4 text-slate-500" />
-              <span>{analyzing ? 'Analyzing...' : 'Upload Audio Clip'}</span>
+              <span>{analyzing ? 'Analyzing...' : 'Upload Audio File'}</span>
               <input type="file" accept="audio/*,image/*,video/*" onChange={handleFileUpload} className="hidden" />
             </label>
           </div>
@@ -388,11 +394,11 @@ export const UnifiedInspectionHub: React.FC = () => {
           </div>
         </div>
 
-        {/* Right: 2. Context-Aware Fraud Engine (6 cols) */}
+        {/* Right: Context-Aware Fraud Engine (6 cols) */}
         <div className="lg:col-span-6 bg-white border border-slate-200/90 rounded-2xl p-6 space-y-4 shadow-xs">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">2. Context-Aware Fraud Engine</h3>
+              <h3 className="text-sm font-bold text-slate-900">Context-Aware Fraud Scanner</h3>
               <p className="text-xs text-slate-500">Detects ₹ wire scams, OTP requests & urgency</p>
             </div>
             <span className={`font-mono text-xs font-bold px-2 py-0.5 rounded ${
