@@ -1,182 +1,98 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Sidebar } from './components/Sidebar';
-import { DashboardView } from './components/DashboardView';
-import { LiveDetectionWorkspace } from './components/LiveDetectionWorkspace';
-import { VoiceIdentityView } from './components/VoiceIdentityView';
-import { ContinuousSpeakerMonitoringView } from './components/ContinuousSpeakerMonitoringView';
-import { ContextAwareFraudView } from './components/ContextAwareFraudView';
+import { HomeOverviewView } from './components/HomeOverviewView';
+import { UnifiedInspectionHub } from './components/UnifiedInspectionHub';
+import { IdentityVerificationView } from './components/IdentityVerificationView';
 import { MultimodalFusionView } from './components/MultimodalFusionView';
-import { IntelligenceGraphView } from './components/IntelligenceGraphView';
-import { SecurityAlertsView } from './components/SecurityAlertsView';
-import { DetectionHistoryView } from './components/DetectionHistoryView';
-import { ReportsAnalyticsView } from './components/ReportsAnalyticsView';
-import { BlockchainLedgerView } from './components/BlockchainLedgerView';
-import { SettingsPrivacyView } from './components/SettingsPrivacyView';
+import { AuditComplianceView } from './components/AuditComplianceView';
+import { FloatingCameraPip } from './components/FloatingCameraPip';
+import { CameraProvider, useCamera } from './services/CameraContext';
+import { Square, CheckCircle2 } from 'lucide-react';
 
-import { sessionStore, SessionRecord, SecurityAlert } from './services/sessionStore';
-import { PanelLeft, PanelLeftClose, ShieldCheck } from 'lucide-react';
+const MainLayout: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<string>('overview');
+  const { isCameraActive, cameraTime, stopCamera } = useCamera();
 
-export const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<string>('dashboard');
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
-  const [inspectSessionId, setInspectSessionId] = useState<string | null>(null);
-
-  const [sessions, setSessions] = useState<SessionRecord[]>(() => sessionStore.getSessions());
-  const [alerts, setAlerts] = useState<SecurityAlert[]>(() => sessionStore.getAlerts());
-
-  useEffect(() => {
-    const unsubscribe = sessionStore.subscribe(() => {
-      setSessions(sessionStore.getSessions());
-      setAlerts(sessionStore.getAlerts());
-    });
-    return unsubscribe;
-  }, []);
-
-  const handleOpenSessionFromAlert = (sessionId: string) => {
-    setInspectSessionId(sessionId);
-    setActiveTab('detection-history');
+  const formatCameraTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const getSectionTitle = (tab: string) => {
+  const getPageTitle = (tab: string) => {
     switch (tab) {
-      case 'dashboard': return 'Dashboard Overview';
-      case 'live-detection': return 'Live Voice Detection';
-      case 'voice-identity': return 'Voice Identity & Challenge Verification';
-      case 'speaker-monitoring': return 'Continuous Speaker Monitoring';
-      case 'face-video': return 'Face & Video Verification';
-      case 'threat-intelligence': return 'Threat Intelligence';
-      case 'security-alerts': return 'Security Alerts';
-      case 'detection-history': return 'Detection History Archive';
-      case 'reports': return 'Reports & Analytics';
-      case 'blockchain-audit': return 'Blockchain Audit Ledger';
-      case 'settings-privacy': return 'Settings & Privacy Governance';
-      default: return 'Cybersecurity Workspace';
+      case 'overview': return 'Home & Product Overview';
+      case 'inspection': return 'Unified Live Inspection Hub';
+      case 'identity': return 'Identity & Verification';
+      case 'multimodal': return 'Multimodal Fusion (Video + Lip-Sync)';
+      case 'audit': return 'Audit & Compliance';
+      default: return 'VERO Deepfake Defense';
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex font-sans text-slate-900 selection:bg-slate-200">
-      {/* Collapsible Sidebar with Exact Groups */}
-      <Sidebar
-        activeTab={activeTab}
-        setActiveTab={(t) => {
-          setInspectSessionId(null);
-          setActiveTab(t);
-        }}
-        isCollapsed={isSidebarCollapsed}
-        setIsCollapsed={setIsSidebarCollapsed}
-        alertCount={alerts.filter(a => a.status === 'Active').length}
-      />
+    <div className="min-h-screen bg-slate-50/50 flex font-sans text-slate-900 selection:bg-blue-100">
+      {/* Clean 5-Tab Sidebar */}
+      <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Header Bar */}
-        <header className="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between sticky top-0 z-20">
-          <div className="flex items-center space-x-4">
-            {/* Toggle button */}
-            <button
-              onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-              className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-900 transition"
-              title={isSidebarCollapsed ? "Expand sidebar" : "Minimize sidebar"}
-              aria-label={isSidebarCollapsed ? "Expand sidebar" : "Minimize sidebar"}
-            >
-              {isSidebarCollapsed ? (
-                <PanelLeft className="h-5 w-5" />
-              ) : (
-                <PanelLeftClose className="h-5 w-5" />
-              )}
-            </button>
-
-            {/* When Sidebar is MINIMIZED (Collapsed), the Title returns OUTSIDE the sidebar here! */}
-            {isSidebarCollapsed && (
-              <div className="flex items-center space-x-3 transition-opacity duration-200">
-                <div className="h-8 w-8 rounded-lg bg-slate-900 flex items-center justify-center text-white shadow-xs">
-                  <ShieldCheck className="h-4.5 w-4.5 text-blue-500" />
-                </div>
-                <div>
-                  <div className="flex items-center space-x-2">
-                    <span className="font-bold text-lg text-slate-950 tracking-tight font-sans">VERO</span>
-                    <span className="text-[10px] font-mono font-medium px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
-                      Enterprise
-                    </span>
-                    <span className="text-xs text-slate-400 font-serif italic hidden sm:inline">
-                      Veritas in Voce
-                    </span>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* When sidebar is EXPANDED, title is inside sidebar; here we show section breadcrumb */}
-            {!isSidebarCollapsed && (
-              <div className="text-xs font-medium text-slate-500 flex items-center space-x-1.5">
-                <span className="text-slate-400">VERO /</span>
-                <span className="text-slate-900 font-semibold">{getSectionTitle(activeTab)}</span>
-              </div>
-            )}
+        {/* Top Header Bar matching screenshot */}
+        <header className="h-20 bg-white border-b border-slate-200/80 px-8 flex items-center justify-between sticky top-0 z-20">
+          <div>
+            <h2 className="text-base font-bold text-slate-900 tracking-tight">
+              {getPageTitle(activeTab)}
+            </h2>
           </div>
 
-          {/* Right Header Badges */}
+          {/* Right Header Badges matching screenshot */}
           <div className="flex items-center space-x-3 text-xs">
-            <div className="hidden sm:flex items-center space-x-2 text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
-              <span className="h-2 w-2 rounded-full bg-emerald-500"></span>
-              <span>Zero-Biometrics Privacy Engine</span>
-            </div>
-            <div className="flex items-center space-x-1.5 font-mono text-[11px] text-slate-500 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
-              <span>Sepolia:</span>
-              <strong className="text-slate-800">0x71C8...F940</strong>
+            {/* Camera Active Badge if recording */}
+            {isCameraActive && (
+              <div className="flex items-center space-x-2 bg-red-50 border border-red-200 text-red-700 px-3 py-1.5 rounded-full font-mono text-[11px] font-semibold animate-in fade-in">
+                <span className="h-2 w-2 rounded-full bg-red-600 animate-ping"></span>
+                <span>Camera Active • {formatCameraTime(cameraTime)}</span>
+                <button
+                  onClick={stopCamera}
+                  className="ml-1 bg-red-600 text-white px-2 py-0.5 rounded text-[10px] font-bold hover:bg-red-700 transition"
+                >
+                  Stop
+                </button>
+              </div>
+            )}
+
+            {/* Engine Status Badge */}
+            <div className="flex items-center space-x-1.5 bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-1.5 rounded-full text-[11px] font-medium font-mono">
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+              <span>Engine Ready • 142 ms</span>
             </div>
           </div>
         </header>
 
         {/* Page Views Container */}
-        <main className="flex-1 max-w-6xl w-full mx-auto p-6 md:p-8">
-          {activeTab === 'dashboard' && (
-            <DashboardView
-              sessions={sessions}
-              alerts={alerts}
-              onNavigate={(tab) => setActiveTab(tab)}
-            />
-          )}
-
-          {activeTab === 'live-detection' && <LiveDetectionWorkspace />}
-
-          {activeTab === 'voice-identity' && <VoiceIdentityView />}
-
-          {activeTab === 'speaker-monitoring' && <ContinuousSpeakerMonitoringView />}
-
-          {activeTab === 'face-video' && <MultimodalFusionView />}
-
-          {activeTab === 'threat-intelligence' && <IntelligenceGraphView />}
-
-          {activeTab === 'security-alerts' && (
-            <SecurityAlertsView
-              alerts={alerts}
-              onOpenSession={handleOpenSessionFromAlert}
-            />
-          )}
-
-          {activeTab === 'detection-history' && (
-            <DetectionHistoryView
-              sessions={sessions}
-              initialSelectedSessionId={inspectSessionId}
-            />
-          )}
-
-          {activeTab === 'reports' && <ReportsAnalyticsView sessions={sessions} />}
-
-          {activeTab === 'blockchain-audit' && <BlockchainLedgerView />}
-
-          {activeTab === 'settings-privacy' && <SettingsPrivacyView />}
+        <main className="flex-1 max-w-6xl w-full mx-auto p-8">
+          {activeTab === 'overview' && <HomeOverviewView onNavigate={setActiveTab} />}
+          {activeTab === 'inspection' && <UnifiedInspectionHub />}
+          {activeTab === 'identity' && <IdentityVerificationView />}
+          {activeTab === 'multimodal' && <MultimodalFusionView />}
+          {activeTab === 'audit' && <AuditComplianceView />}
         </main>
 
-        {/* Clean Footer */}
-        <footer className="border-t border-slate-200 bg-white py-4 px-8 text-xs text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <div>VERO (Veritas in Voce) — AI-Powered Voice Cloning & Multimodal Deepfake Defense Platform</div>
-          <div className="font-mono text-[11px]">Strict in-memory processing • Zero raw biometrics retained</div>
-        </footer>
+        {/* Floating Picture-in-Picture Camera Widget when user navigates away */}
+        <FloatingCameraPip 
+          currentPage={activeTab} 
+          onReturnToMultimodal={() => setActiveTab('multimodal')} 
+        />
       </div>
     </div>
+  );
+};
+
+export const App: React.FC = () => {
+  return (
+    <CameraProvider>
+      <MainLayout />
+    </CameraProvider>
   );
 };
 
