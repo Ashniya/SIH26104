@@ -10,6 +10,7 @@ import {
   Lock 
 } from 'lucide-react';
 import { useCamera } from '../services/CameraContext';
+import { RevealOnScroll } from './RevealOnScroll';
 
 export const MultimodalFusionView: React.FC = () => {
   const { 
@@ -113,22 +114,60 @@ export const MultimodalFusionView: React.FC = () => {
             </span>
           </div>
 
-          {/* 3 Status Rows */}
-          <div className="space-y-2.5 text-xs">
-            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
-              <span className="text-slate-600 font-medium">Lip-Sync Alignment</span>
-              <span className="font-mono font-bold text-emerald-700">{lipSyncLag} ms (Synced)</span>
+          {/* Clean Ratio Meters (Matching Live Inspection Hub) */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
+              <div className="space-y-0.5">
+                <span className="text-slate-500 text-[11px] font-medium block">Audio-Visual Fusion</span>
+                <span className="text-lg font-extrabold font-mono text-emerald-600">
+                  {deepfakeIndex ? `${(100 - deepfakeIndex).toFixed(1)}%` : '97.1%'}
+                </span>
+                <span className="text-[10px] text-slate-400 block">Genuine Ratio</span>
+              </div>
+              <svg className="w-11 h-11 -rotate-90 shrink-0" viewBox="0 0 36 36">
+                <circle cx="18" cy="18" r="15" fill="none" stroke="#e2e8f0" strokeWidth="3.5" />
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="15"
+                  fill="none"
+                  stroke="#10b981"
+                  strokeWidth="3.5"
+                  strokeDasharray={`${Math.round((deepfakeIndex ? (100 - deepfakeIndex) / 100 : 0.971) * 94.2)} 94.2`}
+                  strokeLinecap="round"
+                />
+              </svg>
             </div>
 
-            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
-              <span className="text-slate-600 font-medium">Facial Mesh Stability</span>
-              <span className="font-mono font-bold text-slate-900">{facialMeshStatus}</span>
+            <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
+              <div className="space-y-0.5">
+                <span className="text-slate-500 text-[11px] font-medium block">Lip-Sync Lag</span>
+                <span className="text-lg font-extrabold font-mono text-slate-900">
+                  {lipSyncLag} ms
+                </span>
+                <span className="text-[10px] text-blue-600 font-medium block">
+                  {lipSyncLag} / 100 ms
+                </span>
+              </div>
+              <svg className="w-11 h-11 -rotate-90 shrink-0" viewBox="0 0 36 36">
+                <circle cx="18" cy="18" r="15" fill="none" stroke="#e2e8f0" strokeWidth="3.5" />
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="15"
+                  fill="none"
+                  stroke="#2563eb"
+                  strokeWidth="3.5"
+                  strokeDasharray={`${Math.min(94.2, Math.round((lipSyncLag / 100) * 94.2))} 94.2`}
+                  strokeLinecap="round"
+                />
+              </svg>
             </div>
+          </div>
 
-            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
-              <span className="text-slate-600 font-medium">Audio-Visual Fusion</span>
-              <span className="font-mono font-bold text-emerald-700">97.1% Genuine</span>
-            </div>
+          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between text-xs">
+            <span className="text-slate-600 font-medium">Facial Mesh Stability</span>
+            <span className="font-mono font-bold text-slate-900">{facialMeshStatus}</span>
           </div>
 
           {/* Plain-English Outcome Box */}

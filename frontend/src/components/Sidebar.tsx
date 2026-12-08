@@ -10,7 +10,6 @@ import {
   Database, 
   Settings, 
   ShieldCheck, 
-  Lock,
   LucideIcon
 } from 'lucide-react';
 import { useCamera } from '../services/CameraContext';
@@ -129,17 +128,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
           ))}
         </nav>
-      </div>
-
-      {/* Zero Biometric Privacy Card */}
-      <div className="p-4 m-3 bg-blue-50/50 border border-blue-100 rounded-xl space-y-1 text-xs">
-        <div className="flex items-center space-x-1.5 text-blue-800 font-semibold text-[11px]">
-          <Lock className="h-3.5 w-3.5 text-blue-600" />
-          <span>Zero-Biometric Storage</span>
-        </div>
-        <p className="text-[10px] text-slate-500 leading-relaxed">
-          Audio and video stay in volatile memory only. Only SHA-256 cryptographic proofs are anchored.
-        </p>
       </div>
     </aside>
   );

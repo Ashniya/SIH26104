@@ -10,11 +10,12 @@ import { MultilingualBenchmarkView } from './components/MultilingualBenchmarkVie
 import { AuditComplianceView } from './components/AuditComplianceView';
 import { SettingsPrivacyView } from './components/SettingsPrivacyView';
 import { FloatingCameraPip } from './components/FloatingCameraPip';
+import { LandingPage } from './components/LandingPage';
 import { CameraProvider, useCamera } from './services/CameraContext';
 import { sessionStore, SecurityAlert } from './services/sessionStore';
-import { Square, CheckCircle2 } from 'lucide-react';
 
 const MainLayout: React.FC = () => {
+  const [showLanding, setShowLanding] = useState<boolean>(true);
   const [activeTab, setActiveTab] = useState<string>('overview');
   const [alerts, setAlerts] = useState<SecurityAlert[]>(() => sessionStore.getAlerts());
   const { isCameraActive, cameraTime, stopCamera } = useCamera();
@@ -47,8 +48,19 @@ const MainLayout: React.FC = () => {
     }
   };
 
+  if (showLanding) {
+    return (
+      <LandingPage
+        onEnterDashboard={(initialTab) => {
+          if (initialTab) setActiveTab(initialTab);
+          setShowLanding(false);
+        }}
+      />
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-slate-50/50 flex font-sans text-slate-900 selection:bg-blue-100">
+    <div className="min-h-screen bg-[#f8fafc] flex font-sans text-slate-900 selection:bg-blue-100">
       {/* Sidebar with all features organized cleanly */}
       <Sidebar 
         activeTab={activeTab} 
@@ -81,12 +93,6 @@ const MainLayout: React.FC = () => {
                 </button>
               </div>
             )}
-
-            {/* Engine Status Badge */}
-            <div className="flex items-center space-x-1.5 bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-1.5 rounded-full text-[11px] font-medium font-mono">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-              <span>Engine Ready • 142 ms</span>
-            </div>
           </div>
         </header>
 

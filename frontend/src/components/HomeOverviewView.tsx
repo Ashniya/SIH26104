@@ -1,199 +1,165 @@
 import React from 'react';
-import { 
-  ShieldCheck, 
-  ArrowRight, 
-  CheckCircle2, 
-  Radio, 
-  UserCheck, 
-  Video, 
-  Database, 
-  Lock, 
-  ExternalLink 
+import {
+  ArrowRight,
+  Radio,
+  UserCheck,
+  Video,
+  Database,
+  Mic,
+  Upload,
+  ShieldAlert,
+  Sparkles
 } from 'lucide-react';
+import { RevealOnScroll } from './RevealOnScroll';
 
 interface HomeOverviewProps {
   onNavigate: (tabId: string) => void;
 }
 
 export const HomeOverviewView: React.FC<HomeOverviewProps> = ({ onNavigate }) => {
+  const quickTools = [
+    { id: 'inspection', label: 'Live Mic Scan', icon: Mic },
+    { id: 'inspection', label: 'Upload Audio', icon: Upload },
+    { id: 'multimodal', label: 'Video Liveness', icon: Video },
+    { id: 'identity', label: 'Challenge Phrase', icon: UserCheck },
+    { id: 'alerts', label: 'Fraud Alerts', icon: ShieldAlert },
+    { id: 'audit', label: 'Audit Ledger', icon: Database }
+  ];
+
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
-      {/* Hero Welcome Card */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-8 space-y-5 shadow-xs">
-        <div className="max-w-3xl space-y-2">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Verify any voice or video call in under 2 seconds.
+    <div className="space-y-8 pb-12">
+      {/* Greeting Header */}
+      <RevealOnScroll>
+        <div className="space-y-1">
+          <p className="text-xs font-medium text-slate-500">Welcome back to VERO</p>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
+            What Are We Verifying Today?
           </h1>
-          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            VERO protects against AI voice cloning, CEO wire fraud, and deepfake video calls—delivering plain-English verdicts without storing personal biometrics.
-          </p>
         </div>
+      </RevealOnScroll>
 
-        {/* Action Buttons */}
-        <div className="flex flex-wrap items-center gap-3 pt-1">
-          <button
-            onClick={() => onNavigate('inspection')}
-            className="flex items-center space-x-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition"
-          >
-            <Radio className="h-4 w-4" />
-            <span>Test Voice Clone</span>
-          </button>
-
-          <button
-            onClick={() => onNavigate('identity')}
-            className="flex items-center space-x-2 px-5 py-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition"
-          >
-            <UserCheck className="h-4 w-4 text-slate-500" />
-            <span>Verify Caller</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Quick Launch Action Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div 
-          onClick={() => onNavigate('inspection')}
-          className="bg-white border border-slate-200/90 hover:border-blue-400/80 rounded-2xl p-6 space-y-4 shadow-xs hover:shadow-md transition-all cursor-pointer group"
-        >
-          <div className="flex items-center justify-between">
-            <div className="h-10 w-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-              <Radio className="h-5 w-5" />
+      {/* Vibrant Blue-to-Cyan Gradient Hero Banner (Matching Reference & Landing Theme) */}
+      <RevealOnScroll delayMs={100}>
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-400 p-7 sm:p-9 text-white shadow-lg">
+          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-xl">
+              <span className="inline-block px-2.5 py-0.5 rounded-md bg-white/20 backdrop-blur-xs text-[10px] font-mono uppercase tracking-widest font-semibold">
+                READY WHEN YOU ARE
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                Verify Any Voice or Call
+              </h2>
+              <p className="text-xs sm:text-sm text-blue-50/95 leading-relaxed">
+                Detect AI voice clones, CEO wire-transfer scams, and deepfake video calls in real time—without storing personal biometrics.
+              </p>
             </div>
-            <span className="flex items-center text-xs font-semibold text-blue-600 group-hover:translate-x-1 transition-transform">
-              Launch Scanner <ArrowRight className="h-4 w-4 ml-1" />
-            </span>
-          </div>
-          <div>
-            <h3 className="text-base font-bold text-slate-900 group-hover:text-blue-600 transition">
-              Live Voice Clone & Scam Scanner
-            </h3>
-            <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
-              Test live microphone speech or upload an audio clip to detect AI voice cloning (ElevenLabs, RVC) and scan for financial wire scam triggers in real time.
-            </p>
+
+            <button
+              onClick={() => onNavigate('inspection')}
+              className="shrink-0 bg-white hover:bg-slate-50 text-slate-900 px-5 py-3 rounded-xl text-xs font-bold shadow-md transition flex items-center space-x-2 self-start md:self-center"
+            >
+              <span>Start Live Detection</span>
+              <ArrowRight className="h-4 w-4 text-blue-600" />
+            </button>
           </div>
         </div>
+      </RevealOnScroll>
 
-        <div 
-          onClick={() => onNavigate('multimodal')}
-          className="bg-white border border-slate-200/90 hover:border-blue-400/80 rounded-2xl p-6 space-y-4 shadow-xs hover:shadow-md transition-all cursor-pointer group"
-        >
-          <div className="flex items-center justify-between">
-            <div className="h-10 w-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-              <Video className="h-5 w-5" />
-            </div>
-            <span className="flex items-center text-xs font-semibold text-indigo-600 group-hover:translate-x-1 transition-transform">
-              Open Camera <ArrowRight className="h-4 w-4 ml-1" />
-            </span>
-          </div>
-          <div>
-            <h3 className="text-base font-bold text-slate-900 group-hover:text-indigo-600 transition">
-              Video & Lip-Sync Liveness
-            </h3>
-            <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
-              Open your webcam to inspect face-swap anomalies, blink timing, and audio-video lip-sync match. Leaves a floating camera preview if you switch pages.
-            </p>
-          </div>
+      {/* Quick Action Pill Row */}
+      <RevealOnScroll delayMs={180}>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {quickTools.map((tool, idx) => {
+            const Icon = tool.icon;
+            return (
+              <button
+                key={idx}
+                onClick={() => onNavigate(tool.id)}
+                className="flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200/90 hover:border-blue-300 hover:shadow-xs text-xs font-semibold text-slate-700 transition"
+              >
+                <Icon className="h-3.5 w-3.5 text-blue-600" />
+                <span>{tool.label}</span>
+              </button>
+            );
+          })}
         </div>
-      </div>
+      </RevealOnScroll>
 
-      {/* 4 Stats Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200/90 rounded-xl p-4 space-y-1">
-          <div className="text-[11px] font-medium text-slate-500">Detection Latency</div>
-          <div className="text-xl font-bold font-mono text-slate-900">142 ms</div>
-          <div className="text-[10px] text-blue-600 font-medium">Real-time streaming</div>
-        </div>
+      {/* Guides & Core Features Section */}
+      <RevealOnScroll delayMs={240}>
+        <div className="space-y-4">
+          <h3 className="text-sm font-bold text-slate-900">Guides &amp; Core Features</h3>
 
-        <div className="bg-white border border-slate-200/90 rounded-xl p-4 space-y-1">
-          <div className="text-[11px] font-medium text-slate-500">Clone Accuracy</div>
-          <div className="text-xl font-bold font-mono text-emerald-600">98.4%</div>
-          <div className="text-[10px] text-slate-400">ASVspoof & neural vocoders</div>
-        </div>
-
-        <div className="bg-white border border-slate-200/90 rounded-xl p-4 space-y-1">
-          <div className="text-[11px] font-medium text-slate-500">Biometrics Stored</div>
-          <div className="text-xl font-bold font-mono text-slate-900">0 Bytes</div>
-          <div className="text-[10px] text-emerald-600 font-medium">Zero-biometric architecture</div>
-        </div>
-
-        <div className="bg-white border border-slate-200/90 rounded-xl p-4 space-y-1">
-          <div className="text-[11px] font-medium text-slate-500">Sepolia Audit Proofs</div>
-          <div className="text-xl font-bold font-mono text-slate-900">1,248</div>
-          <div className="text-[10px] text-slate-400">Court-admissible receipts</div>
-        </div>
-      </div>
-
-      {/* Explore the 4 Security Modules */}
-      <div>
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono mb-3">
-          Explore the 4 Security Modules
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div 
-            onClick={() => onNavigate('inspection')}
-            className="bg-white border border-slate-200/90 hover:border-blue-300 rounded-xl p-5 space-y-2 shadow-xs cursor-pointer group transition-all"
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2 font-bold text-xs text-slate-900">
-                <Radio className="h-4 w-4 text-blue-600" />
-                <span>Unified Live Inspection Hub</span>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div
+              onClick={() => onNavigate('inspection')}
+              className="bg-white border border-slate-200/90 hover:border-blue-300 rounded-2xl p-5 flex items-start space-x-4 cursor-pointer transition shadow-xs group"
+            >
+              <div className="h-10 w-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                <Radio className="h-5 w-5" />
               </div>
-              <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition" />
-            </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Run real-time mic or audio file detection paired with contextual wire-scam & OTP fraud scanning.
-            </p>
-          </div>
-
-          <div 
-            onClick={() => onNavigate('identity')}
-            className="bg-white border border-slate-200/90 hover:border-blue-300 rounded-xl p-5 space-y-2 shadow-xs cursor-pointer group transition-all"
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2 font-bold text-xs text-slate-900">
-                <UserCheck className="h-4 w-4 text-blue-600" />
-                <span>Identity & Verification</span>
+              <div className="space-y-1">
+                <h4 className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition">
+                  Live Voice Clone Detection
+                </h4>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  Record from your microphone or upload a clip to check for AI synthesis and wire-scam keywords.
+                </p>
               </div>
-              <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition" />
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Test biological presence with a 60-second challenge phrase and detect mid-call voice swaps.
-            </p>
-          </div>
 
-          <div 
-            onClick={() => onNavigate('multimodal')}
-            className="bg-white border border-slate-200/90 hover:border-blue-300 rounded-xl p-5 space-y-2 shadow-xs cursor-pointer group transition-all"
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2 font-bold text-xs text-slate-900">
-                <Video className="h-4 w-4 text-blue-600" />
-                <span>Multimodal Fusion (Video + Lip-Sync)</span>
+            <div
+              onClick={() => onNavigate('identity')}
+              className="bg-white border border-slate-200/90 hover:border-blue-300 rounded-2xl p-5 flex items-start space-x-4 cursor-pointer transition shadow-xs group"
+            >
+              <div className="h-10 w-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                <UserCheck className="h-5 w-5" />
               </div>
-              <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition" />
+              <div className="space-y-1">
+                <h4 className="text-sm font-bold text-slate-900 group-hover:text-sky-600 transition">
+                  60-Second Challenge Phrase
+                </h4>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  Ask the caller to read a live phrase to defeat pre-recorded audio clips and mid-call voice swaps.
+                </p>
+              </div>
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Inspect live webcam feeds for facial deepfake warping, blink cadence, and phoneme lip-sync lag.
-            </p>
-          </div>
 
-          <div 
-            onClick={() => onNavigate('audit')}
-            className="bg-white border border-slate-200/90 hover:border-blue-300 rounded-xl p-5 space-y-2 shadow-xs cursor-pointer group transition-all"
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2 font-bold text-xs text-slate-900">
-                <Database className="h-4 w-4 text-blue-600" />
-                <span>Audit & Compliance</span>
+            <div
+              onClick={() => onNavigate('multimodal')}
+              className="bg-white border border-slate-200/90 hover:border-blue-300 rounded-2xl p-5 flex items-start space-x-4 cursor-pointer transition shadow-xs group"
+            >
+              <div className="h-10 w-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                <Video className="h-5 w-5" />
               </div>
-              <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition" />
+              <div className="space-y-1">
+                <h4 className="text-sm font-bold text-slate-900 group-hover:text-indigo-600 transition">
+                  Video &amp; Lip-Sync Liveness
+                </h4>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  Inspect live webcam feeds for face-swap artifacts and lip-sync lag, with floating corner preview.
+                </p>
+              </div>
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              View immutable Ethereum Sepolia hashes, cryptographic receipts, and exportable incident history.
-            </p>
+
+            <div
+              onClick={() => onNavigate('audit')}
+              className="bg-white border border-slate-200/90 hover:border-blue-300 rounded-2xl p-5 flex items-start space-x-4 cursor-pointer transition shadow-xs group"
+            >
+              <div className="h-10 w-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <Sparkles className="h-5 w-5" />
+              </div>
+              <div className="space-y-1">
+                <h4 className="text-sm font-bold text-slate-900 group-hover:text-emerald-600 transition">
+                  Zero-Biometric Blockchain Audit
+                </h4>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  Every verdict is sealed as a tamper-proof SHA-256 receipt on Ethereum Sepolia without saving audio.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      </RevealOnScroll>
     </div>
   );
 };
