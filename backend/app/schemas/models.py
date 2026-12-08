@@ -23,20 +23,69 @@ class DetectionResponse(BaseModel):
     speaker_consistency_score: Optional[float] = 1.0
     detected_language: Optional[str] = "en-IN"
 
+class MatchedRule(BaseModel):
+    rule_id: str
+    category: str
+    severity: str # "Critical", "High", "Medium", "Low"
+    weight: float
+    matched_phrases: List[str]
+    mitigation_advice: str
+    description: str
+
+class FraudRuleDefinition(BaseModel):
+    rule_id: str
+    name: str
+    category: str
+    severity: str
+    weight: float
+    sample_keywords: List[str]
+    description: str
+    mitigation_advice: str
+
 class ContextualRiskRequest(BaseModel):
     transcript: str
     caller_claim: Optional[str] = "Unknown"
     target_role: Optional[str] = "Employee"
     spoof_probability: Optional[float] = 0.0
+    create_alert: Optional[bool] = False
+    session_id: Optional[str] = None
 
 class ContextualRiskResponse(BaseModel):
     intent_risk_score: float # 0.0 - 1.0
+    impersonation_risk_score: float # Separate identity/authority impersonation score [0.0 - 1.0]
+    synthetic_voice_score: float # Acoustic spoof probability [0.0 - 1.0]
     composite_risk_score: float # 0.0 - 1.0
+    caller_claim_risk: float = 0.0
     threat_category: str # "Financial Transfer", "Credential Harvesting", "Executive Impersonation", "None"
     flagged_phrases: List[str]
+    matched_rules: List[MatchedRule] = []
     suggested_action: str
+    mitigation_steps: List[str] = []
     urgency_level: str # "Low", "Medium", "High", "Critical"
     explanation: str
+    generated_alert_id: Optional[str] = None
+
+class SecurityAlertModel(BaseModel):
+    id: str
+    severity: str # "Critical", "High", "Medium", "Low"
+    session_id: str
+    timestamp: str
+    title: str
+    category: str
+    detection_reason: str
+    recommended_action: str
+    mitigation_steps: List[str] = []
+    status: str # "Active", "Under Review", "Resolved", "Dismissed"
+    impersonation_risk_score: float = 0.0
+    synthetic_voice_score: float = 0.0
+    intent_risk_score: float = 0.0
+    triggered_rules: List[str] = []
+    flagged_phrases: List[str] = []
+    transcript_snippet: Optional[str] = None
+    caller_claim: Optional[str] = None
+
+class SecurityAlertStatusUpdate(BaseModel):
+    status: str
 
 class ChallengeGenerateResponse(BaseModel):
     challenge_id: str

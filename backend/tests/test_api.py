@@ -33,8 +33,64 @@ def test_fraud_engine_critical_transfer():
         caller_claim="CEO"
     )
     assert res.composite_risk_score > 0.70
+    assert res.impersonation_risk_score > 0.80
+    assert res.synthetic_voice_score == 0.92
     assert res.urgency_level == "Critical"
     assert "transfer ₹2 lakh" in [p.lower() for p in res.flagged_phrases]
+    rule_ids = {r.rule_id for r in res.matched_rules}
+    assert "RULE-WIRE-TRANSFER" in rule_ids
+    assert "RULE-CEO-IMPERSONATION" in rule_ids
+    assert len(res.mitigation_steps) >= 2
+
+def test_fraud_engine_digital_arrest_and_otp():
+    engine = FraudEngine()
+    res = engine.analyze_transcript(
+        "This is Cyber Crime Branch. You are under digital arrest for money laundering. Read out the OTP right now.",
+        spoof_probability=0.08,
+        caller_claim="Cyber Police Officer"
+    )
+    rule_ids = {r.rule_id for r in res.matched_rules}
+    assert "RULE-DIGITAL-ARREST" in rule_ids
+    assert "RULE-OTP-HARVEST" in rule_ids
+    assert res.impersonation_risk_score >= 0.70
+    assert res.intent_risk_score >= 0.90
+    assert res.urgency_level == "Critical"
+    assert any("1930" in step or "digital arrest" in step.lower() for step in res.mitigation_steps)
+
+def test_fraud_engine_score_separation_benign_vs_impersonation():
+    engine = FraudEngine()
+    benign_synth = engine.analyze_transcript(
+        "Good morning team, let us review the sprint board and deployment schedule.",
+        spoof_probability=0.88,
+        caller_claim="Engineering Lead"
+    )
+    assert benign_synth.synthetic_voice_score == 0.88
+    assert benign_synth.intent_risk_score == 0.0
+    assert benign_synth.impersonation_risk_score < 0.55
+
+def test_fraud_rules_and_alerts_lifecycle():
+    engine = FraudEngine()
+    rules = engine.get_rules()
+    assert len(rules) >= 5
+    initial_count = len(engine.list_alerts())
+    assert initial_count >= 4
+
+    res = engine.analyze_transcript(
+        "Please execute an urgent wire transfer and share the OTP.",
+        spoof_probability=0.85,
+        caller_claim="CEO",
+        create_alert=True,
+        session_id="SES-TEST-99"
+    )
+    assert res.generated_alert_id is not None
+    alerts = engine.list_alerts()
+    assert len(alerts) == initial_count + 1
+    assert alerts[0].id == res.generated_alert_id
+    assert alerts[0].impersonation_risk_score == res.impersonation_risk_score
+
+    updated = engine.update_alert_status(res.generated_alert_id, "Resolved")
+    assert updated is not None
+    assert updated.status == "Resolved"
 
 def test_speaker_engine_challenge():
     engine = SpeakerEngine()

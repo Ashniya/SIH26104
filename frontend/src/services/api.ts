@@ -23,14 +23,41 @@ export interface DetectionResult {
   engine_source?: 'backend' | 'client_edge';
 }
 
+export interface MatchedRule {
+  rule_id: string;
+  category: string;
+  severity: 'Critical' | 'High' | 'Medium' | 'Low' | string;
+  weight: number;
+  matched_phrases: string[];
+  mitigation_advice: string;
+  description: string;
+}
+
+export interface FraudRuleDefinition {
+  rule_id: string;
+  name: string;
+  category: string;
+  severity: string;
+  weight: number;
+  sample_keywords: string[];
+  description: string;
+  mitigation_advice: string;
+}
+
 export interface ContextualRiskResult {
   intent_risk_score: number;
+  impersonation_risk_score: number;
+  synthetic_voice_score: number;
   composite_risk_score: number;
+  caller_claim_risk?: number;
   threat_category: string;
   flagged_phrases: string[];
+  matched_rules?: MatchedRule[];
   suggested_action: string;
+  mitigation_steps?: string[];
   urgency_level: string;
   explanation: string;
+  generated_alert_id?: string | null;
 }
 
 export interface ChallengeData {
@@ -177,10 +204,202 @@ export async function detectAudioFile(file: File): Promise<DetectionResult> {
   };
 }
 
-export async function analyzeContextualRisk(
+export const DEFAULT_FRAUD_RULES: (FraudRuleDefinition & { regex: RegExp })[] = [
+  {
+    rule_id: 'RULE-WIRE-TRANSFER',
+    name: 'Wire Transfer & Urgent Financial Exfiltration',
+    category: 'Wire Transfer & Financial Exfiltration',
+    severity: 'Critical',
+    weight: 0.90,
+    sample_keywords: ['wire transfer', 'transfer ₹2 lakh', 'RTGS', 'NEFT / IMPS / UPI', 'new vendor account'],
+    description: 'Detects urgent monetary wire transfers, RTGS/NEFT/UPI exfiltration requests, and unverified vendor payouts.',
+    mitigation_advice: 'Immediate financial transaction freeze. Require dual-custody sign-off and out-of-band video verification.',
+    regex: /(?:(?:transfer|send|wire|remit|release|disburse)\s+(?:₹|rs\.?|inr)?\s*(?:\d[\d,.\s]*(?:lakh|lac|crore|thousand|k)?|\d+)|wire\s+transfer|rtgs|neft|imps|upi\s+transfer|new\s+vendor\s+account|unknown\s+beneficiary|urgent\s+payment|escrow\s+account)/gi,
+  },
+  {
+    rule_id: 'RULE-OTP-HARVEST',
+    name: 'OTP & Credential Harvesting',
+    category: 'OTP & Credential Harvesting',
+    severity: 'Critical',
+    weight: 0.95,
+    sample_keywords: ['OTP', 'one time password', 'share the OTP', 'MPIN / CVV', 'net banking password'],
+    description: 'Flags attempts to elicit one-time passcodes, banking PINs, CVVs, or authentication tokens.',
+    mitigation_advice: 'Severe alert: Never disclose OTPs or credentials over voice calls. Disconnect call immediately and rotate session tokens.',
+    regex: /(?:share\s+(?:the\s+)?otp|read\s+out\s+(?:the\s+)?otp|otp|one[\s-]*time\s+password|mpin|atm\s*pin|pin\s+number|cvv|card\s+number|net\s*banking\s+password|login\s+credentials|verification\s+code|2fa\s+code)/gi,
+  },
+  {
+    rule_id: 'RULE-CEO-IMPERSONATION',
+    name: 'CEO & Executive Impersonation',
+    category: 'CEO & Executive Impersonation',
+    severity: 'High',
+    weight: 0.85,
+    sample_keywords: ['CEO', 'on behalf of the CEO', 'Managing Director / CFO', 'changed my phone number', 'do not email'],
+    description: 'Identifies C-suite pretexting, secrecy pressure, and sudden caller-ID/phone-number change claims.',
+    mitigation_advice: 'Execute dynamic challenge-phrase verification and confirm via an official corporate directory callback.',
+    regex: /(?:i\s+am\s+(?:the\s+)?ceo|on\s+behalf\s+of\s+(?:the\s+)?ceo|\bceo\b|chief\s+executive|managing\s+director|\bcfo\b|chairman|calling\s+from\s+headquarters|board\s+meeting|changed\s+my\s+phone\s+number|new\s+phone\s+number|do\s+not\s+email|do\s+not\s+call\s+me\s+back|keep\s+this\s+between\s+us)/gi,
+  },
+  {
+    rule_id: 'RULE-DIGITAL-ARREST',
+    name: 'Digital Arrest & Law Enforcement Coercion',
+    category: 'Digital Arrest & Authority Coercion',
+    severity: 'Critical',
+    weight: 0.92,
+    sample_keywords: ['digital arrest', 'Cyber Crime / Police', 'CBI / RBI / Customs', 'money laundering', 'arrest warrant'],
+    description: "Detects Indian 'Digital Arrest' extortion scripts impersonating Police, CBI, RBI, Customs, or Cyber Crime units.",
+    mitigation_advice: 'Digital Arrest Scam Alert: Law enforcement never conducts arrests or settles fines over voice/video calls. Disconnect and report to 1930.',
+    regex: /(?:digital\s+arrest|under\s+arrest|arrest\s+warrant|cyber\s*crime(?:\s+branch|\s+department)?|cyber\s+police|\bpolice\b|\bcbi\b|enforcement\s+directorate|\bed\s+officer\b|income\s+tax|reserve\s+bank|\brbi\b|customs\s+officer|narcotics|money\s+laundering|illegal\s+parcel|stay\s+on\s+(?:the\s+)?video\s+call|do\s+not\s+disconnect)/gi,
+  },
+  {
+    rule_id: 'RULE-CONFIDENTIAL-EXFIL',
+    name: 'Confidential Data Exfiltration',
+    category: 'Confidential Data Exfiltration',
+    severity: 'High',
+    weight: 0.80,
+    sample_keywords: ['confidential', 'source code', 'client list', 'financial report', 'database'],
+    description: 'Detects attempts to exfiltrate proprietary corporate records, source code, or sensitive client lists.',
+    mitigation_advice: 'Data loss prevention triggered. Halt document sharing until cryptographic speaker verification succeeds.',
+    regex: /(?:send\s+(?:me\s+)?(?:the\s+)?confidential|database\s+dump|source\s+code|client\s+list|financial\s+report|salary\s+sheet|api\s+key|confidential\s+contract)/gi,
+  },
+];
+
+export function evaluateTranscriptLocal(
   transcript: string,
   spoofProbability: number = 0.0,
   callerClaim: string = 'Unknown'
+): ContextualRiskResult {
+  const spoofProb = Math.max(0, Math.min(1, spoofProbability || 0));
+  const text = (transcript || '').toLowerCase();
+  const matchedRules: MatchedRule[] = [];
+  const categories: string[] = [];
+  const flagged: string[] = [];
+  const mitigationSteps: string[] = [];
+
+  let maxWeight = 0;
+  let identitySignal = 0;
+  let financialOrCredSignal = 0;
+  let primaryAction = 'Continue regular monitoring.';
+  let urgency = 'Low';
+
+  for (const rule of DEFAULT_FRAUD_RULES) {
+    const matches = text.match(rule.regex);
+    if (matches && matches.length > 0) {
+      const uniqueMatches = Array.from(new Set(matches.map((m) => m.trim()).filter(Boolean)));
+      uniqueMatches.forEach((p) => {
+        if (!flagged.includes(p)) flagged.push(p);
+      });
+      categories.push(rule.category);
+      matchedRules.push({
+        rule_id: rule.rule_id,
+        category: rule.category,
+        severity: rule.severity,
+        weight: rule.weight,
+        matched_phrases: uniqueMatches,
+        mitigation_advice: rule.mitigation_advice,
+        description: rule.description,
+      });
+      if (!mitigationSteps.includes(rule.mitigation_advice)) {
+        mitigationSteps.push(rule.mitigation_advice);
+      }
+      if (rule.weight > maxWeight) {
+        maxWeight = rule.weight;
+        primaryAction = rule.mitigation_advice;
+        urgency = rule.severity;
+      }
+      if (rule.rule_id === 'RULE-CEO-IMPERSONATION' || rule.rule_id === 'RULE-DIGITAL-ARREST') {
+        identitySignal = Math.max(identitySignal, rule.weight);
+      }
+      if (rule.rule_id === 'RULE-WIRE-TRANSFER' || rule.rule_id === 'RULE-OTP-HARVEST' || rule.rule_id === 'RULE-CONFIDENTIAL-EXFIL') {
+        financialOrCredSignal = Math.max(financialOrCredSignal, rule.weight);
+      }
+    }
+  }
+
+  if (categories.length === 0 && /(money|rupees|transfer|urgent|secret|quick|immediately)/.test(text)) {
+    maxWeight = 0.45;
+    categories.push('Suspicious Urgency');
+    flagged.push('general urgency / financial prompt');
+    urgency = 'Medium';
+    primaryAction = 'Prompt caller with active dynamic challenge-phrase verification.';
+    mitigationSteps.push(primaryAction);
+  }
+
+  const claimLower = (callerClaim || '').toLowerCase();
+  const callerClaimRisk = /(cyber\s*crime|police|cbi|rbi|customs|enforcement|income\s*tax)/.test(claimLower)
+    ? 0.85
+    : /(ceo|cfo|chief\s*executive|managing\s*director|chairman|executive)/.test(claimLower)
+    ? 0.80
+    : /(bank|treasury|fraud\s*desk|security|it\s*support|admin)/.test(claimLower)
+    ? 0.60
+    : 0.0;
+
+  identitySignal = Math.max(identitySignal, callerClaimRisk * 0.85);
+  if (identitySignal === 0) {
+    identitySignal = categories.length > 0 ? 0.35 : 0.05;
+  }
+
+  const multiRuleBonus = Math.min(0.10, Math.max(0, matchedRules.length - 1) * 0.06);
+  const intentRisk = Number(Math.min(1.0, maxWeight + multiRuleBonus).toFixed(3));
+
+  const coercionPair = identitySignal >= 0.65 && financialOrCredSignal >= 0.75;
+  const baseImp = 0.48 * spoofProb + 0.52 * identitySignal + (coercionPair ? 0.15 : 0);
+  const authorityFloor = identitySignal >= 0.80 && coercionPair ? 0.85 * identitySignal : 0;
+  const impersonationRisk = Number(Math.min(1.0, Math.max(baseImp, authorityFloor)).toFixed(3));
+
+  const composite = Number(
+    Math.min(1.0, 0.5 * spoofProb + 0.5 * intentRisk + (spoofProb > 0.6 && intentRisk > 0.6 ? 0.15 : 0)).toFixed(3)
+  );
+
+  const overallPeak = Math.max(composite, impersonationRisk);
+  if (overallPeak >= 0.75 || (urgency === 'Critical' && matchedRules.length >= 2)) {
+    urgency = 'Critical';
+    primaryAction =
+      'CRITICAL IMPERSONATION ALERT: High-confidence impersonation & sensitive action detected. Auto-isolate call, freeze transfers, and enforce out-of-band verification.';
+  } else if (overallPeak >= 0.50 && urgency !== 'Critical') {
+    urgency = 'High';
+    primaryAction = 'HIGH RISK: Trigger immediate dynamic challenge phrase and notify security desk.';
+  } else if (overallPeak >= 0.30 && urgency !== 'Critical' && urgency !== 'High') {
+    urgency = 'Medium';
+    primaryAction = 'ELEVATED RISK: Request voice re-enrollment or second-factor confirmation.';
+  }
+
+  if (!mitigationSteps.includes(primaryAction)) {
+    mitigationSteps.unshift(primaryAction);
+  }
+
+  const threatCategory = categories.length > 0 ? categories.join(', ') : 'Standard Business Discourse';
+
+  return {
+    intent_risk_score: intentRisk,
+    impersonation_risk_score: impersonationRisk,
+    synthetic_voice_score: Number(spoofProb.toFixed(3)),
+    composite_risk_score: composite,
+    caller_claim_risk: Number(callerClaimRisk.toFixed(3)),
+    threat_category: threatCategory,
+    flagged_phrases: flagged,
+    matched_rules: matchedRules,
+    suggested_action: primaryAction,
+    mitigation_steps: mitigationSteps,
+    urgency_level: urgency,
+    explanation: `Evaluated synthetic voice likelihood (${(spoofProb * 100).toFixed(1)}%), transcript intent risk (${(intentRisk * 100).toFixed(1)}%), and separate impersonation risk (${(impersonationRisk * 100).toFixed(1)}%). Detected rules: ${threatCategory}.`,
+    generated_alert_id: null,
+  };
+}
+
+export async function getFraudRules(): Promise<FraudRuleDefinition[]> {
+  try {
+    const res = await fetch('/api/fraud-rules');
+    if (res.ok) return res.json();
+  } catch (err) {
+    console.warn('Using local fraud rule definitions:', err);
+  }
+  return DEFAULT_FRAUD_RULES.map(({ regex: _regex, ...rest }) => rest);
+}
+
+export async function analyzeContextualRisk(
+  transcript: string,
+  spoofProbability: number = 0.0,
+  callerClaim: string = 'Unknown',
+  createAlert: boolean = false
 ): Promise<ContextualRiskResult> {
   try {
     const res = await fetch('/api/contextual-risk', {
@@ -190,6 +409,7 @@ export async function analyzeContextualRisk(
         transcript,
         spoof_probability: spoofProbability,
         caller_claim: callerClaim,
+        create_alert: createAlert,
       }),
     });
     if (res.ok) return res.json();
@@ -197,49 +417,7 @@ export async function analyzeContextualRisk(
     console.warn('Backend unavailable, evaluating context locally:', err);
   }
 
-  // Fallback context evaluation
-  const text = transcript.toLowerCase();
-  const hasFinance = /(transfer|wire|rtgs|neft|imps|upi|rupees|lakh|crore|money)/.test(text);
-  const hasAuthority = /(ceo|managing director|director|police|cbi|rbi)/.test(text);
-  const hasCredential = /(otp|pin|cvv|password)/.test(text);
-
-  let intentRisk = 0.1;
-  const categories: string[] = [];
-  const flagged: string[] = [];
-
-  if (hasFinance) {
-    intentRisk = Math.max(intentRisk, 0.90);
-    categories.push('High-Value Financial Transfer');
-    flagged.push('financial transfer request');
-  }
-  if (hasAuthority) {
-    intentRisk = Math.max(intentRisk, 0.85);
-    categories.push('Authority Impersonation');
-    flagged.push('executive / authority claim');
-  }
-  if (hasCredential) {
-    intentRisk = Math.max(intentRisk, 0.95);
-    categories.push('Credential Harvesting');
-    flagged.push('OTP / credential request');
-  }
-
-  const composite = Math.min(1.0, Number(((0.5 * spoofProbability) + (0.5 * intentRisk) + (spoofProbability > 0.6 && intentRisk > 0.6 ? 0.15 : 0)).toFixed(3)));
-  const urgency = composite > 0.75 ? 'Critical' : composite > 0.5 ? 'High' : composite > 0.3 ? 'Medium' : 'Low';
-  const action = composite > 0.75
-    ? 'CRITICAL ALERT: Synthetic voice requesting sensitive action. Auto-isolate call and freeze transfers.'
-    : composite > 0.5
-    ? 'HIGH RISK: Trigger immediate dynamic challenge phrase and notify security desk.'
-    : 'Continue regular monitoring.';
-
-  return {
-    intent_risk_score: intentRisk,
-    composite_risk_score: composite,
-    threat_category: categories.length > 0 ? categories.join(', ') : 'Standard Discourse',
-    flagged_phrases: flagged,
-    suggested_action: action,
-    urgency_level: urgency,
-    explanation: `Contextual evaluation assessed voice clone probability (${(spoofProbability * 100).toFixed(0)}%) with intent malfeasance (${(intentRisk * 100).toFixed(0)}%).`,
-  };
+  return evaluateTranscriptLocal(transcript, spoofProbability, callerClaim);
 }
 
 export async function generateChallengePhrase(): Promise<ChallengeData> {

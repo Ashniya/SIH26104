@@ -16,7 +16,10 @@ from app.schemas.models import (
     MultimodalVerifyRequest,
     MultimodalVerifyResponse,
     BlockchainVerifyRequest,
-    BlockchainRecord
+    BlockchainRecord,
+    FraudRuleDefinition,
+    SecurityAlertModel,
+    SecurityAlertStatusUpdate
 )
 from app.services.audio_engine import AudioEngine
 from app.services.fraud_engine import FraudEngine
@@ -134,13 +137,44 @@ async def websocket_stream(websocket: WebSocket):
 def analyze_context(req: ContextualRiskRequest):
     """
     Evaluates spoken conversation transcripts for sensitive financial or executive
-    impersonation actions, combining context intent with synthetic voice probability.
+    impersonation actions, combining context intent with synthetic voice probability
+    and computing a separate impersonation risk score.
     """
     return fraud_engine.analyze_transcript(
         transcript=req.transcript,
         spoof_probability=req.spoof_probability or 0.0,
-        caller_claim=req.caller_claim or "Unknown"
+        caller_claim=req.caller_claim or "Unknown",
+        create_alert=bool(req.create_alert),
+        session_id=req.session_id
     )
+
+@app.get("/api/fraud-rules", response_model=List[FraudRuleDefinition])
+def get_fraud_rules():
+    """
+    Returns active transcript keyword rules (wire transfer, OTP, CEO, digital arrest, etc.)
+    and their associated mitigation guidance.
+    """
+    return fraud_engine.get_rules()
+
+@app.get("/api/alerts", response_model=List[SecurityAlertModel])
+def get_security_alerts():
+    """
+    Returns security incident alerts with separate impersonation risk scores and mitigation steps.
+    """
+    return fraud_engine.list_alerts()
+
+@app.patch("/api/alerts/{alert_id}", response_model=SecurityAlertModel)
+def update_security_alert_status(alert_id: str, req: SecurityAlertStatusUpdate):
+    """
+    Updates the operational triage status of a security incident alert.
+    """
+    try:
+        updated = fraud_engine.update_alert_status(alert_id, req.status)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    if not updated:
+        raise HTTPException(status_code=404, detail=f"Alert {alert_id} not found.")
+    return updated
 
 @app.post("/api/challenge/generate", response_model=ChallengeGenerateResponse)
 def generate_challenge():

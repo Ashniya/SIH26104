@@ -25,6 +25,8 @@ export const ContextAwareFraudView: React.FC = () => {
 
   const [result, setResult] = useState<ContextualRiskResult | null>({
     intent_risk_score: 0.90,
+    impersonation_risk_score: 0.96,
+    synthetic_voice_score: 0.92,
     composite_risk_score: 0.95,
     threat_category: 'High-Value Financial Transfer, Executive Impersonation, Urgent Pretext',
     flagged_phrases: ['transfer ₹2 lakh', 'i have changed my phone number', 'on behalf of the ceo'],

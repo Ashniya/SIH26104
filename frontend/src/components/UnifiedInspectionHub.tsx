@@ -16,7 +16,7 @@ import {
   Play,
   Pause
 } from 'lucide-react';
-import { detectAudioFile, DetectionResult } from '../services/api';
+import { detectAudioFile, DetectionResult, evaluateTranscriptLocal } from '../services/api';
 import { RevealOnScroll } from './RevealOnScroll';
 
 export const UnifiedInspectionHub: React.FC = () => {
@@ -42,6 +42,8 @@ export const UnifiedInspectionHub: React.FC = () => {
     reason: 'Detected wire transfer, OTP harvesting, and urgency keywords.'
   });
   const [audioLevel, setAudioLevel] = useState(0);
+  const fraudEval = evaluateTranscriptLocal(speechTranscript, syntheticProb);
+  const impersonationScore = Math.round(fraudEval.impersonation_risk_score * 100);
 
   // Audio Playback State (for both recorded mic & uploaded files)
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
@@ -736,11 +738,18 @@ export const UnifiedInspectionHub: React.FC = () => {
               <h3 className="text-sm font-bold text-slate-900">Context-Aware Fraud Scanner</h3>
               <p className="text-xs text-slate-500">Detects ₹ wire scams, OTP requests & urgency</p>
             </div>
-            <span className={`font-mono text-xs font-bold px-2 py-0.5 rounded ${
-              isSpoof ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-            }`}>
-              Risk: {contextRiskScore} / 100
-            </span>
+            <div className="flex items-center space-x-1.5">
+              <span className={`font-mono text-[11px] font-bold px-2 py-0.5 rounded border ${
+                impersonationScore >= 70 ? 'bg-red-50 text-red-700 border-red-200' : impersonationScore >= 40 ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+              }`}>
+                Impersonation: {impersonationScore}/100
+              </span>
+              <span className={`font-mono text-[11px] font-bold px-2 py-0.5 rounded ${
+                contextRiskScore >= 50 ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+              }`}>
+                Risk: {contextRiskScore}/100
+              </span>
+            </div>
           </div>
 
           {/* Live Speech Transcript with Highlighted Scams */}
@@ -803,6 +812,13 @@ export const UnifiedInspectionHub: React.FC = () => {
             }`}>
               <strong>Why this score ({contextRiskScore}/100):</strong> {fraudSignals.reason}
             </div>
+
+            {fraudEval.matched_rules && fraudEval.matched_rules.length > 0 && (
+              <div className="p-3 rounded-xl bg-slate-900 text-white text-[11px] leading-relaxed">
+                <strong className="text-blue-400 block mb-0.5">Mitigation Advice:</strong>
+                {fraudEval.suggested_action}
+              </div>
+            )}
           </div>
         </div>
       </div>

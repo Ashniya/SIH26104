@@ -25,8 +25,16 @@ export interface SecurityAlert {
   title: string;
   detectionReason: string;
   recommendedAction: string;
+  mitigationSteps?: string[];
   status: 'Active' | 'Under Review' | 'Resolved' | 'Dismissed';
   category: 'Synthetic Voice' | 'Speaker Swap' | 'Challenge Failed' | 'Financial Coercion' | 'Face Deepfake';
+  impersonationRiskScore?: number;
+  syntheticVoiceScore?: number;
+  intentRiskScore?: number;
+  triggeredRules?: string[];
+  flaggedPhrases?: string[];
+  transcriptSnippet?: string;
+  callerClaim?: string;
 }
 
 const INITIAL_SESSIONS: SessionRecord[] = [
@@ -114,15 +122,50 @@ const INITIAL_SESSIONS: SessionRecord[] = [
 
 const INITIAL_ALERTS: SecurityAlert[] = [
   {
+    id: 'ALT-1050',
+    severity: 'Critical',
+    sessionId: 'SES-94818',
+    timestamp: '2026-11-25T04:05:12Z',
+    title: 'Digital Arrest & OTP Coercion Attempt',
+    detectionReason: 'Caller claimed Cyber Crime Branch authority invoking "digital arrest" and demanded immediate OTP disclosure.',
+    recommendedAction: 'Digital Arrest Scam Alert: Law enforcement never conducts arrests or settles fines over voice/video calls. Disconnect and report to 1930.',
+    mitigationSteps: [
+      'Advise recipient immediately that Indian police/CBI/RBI never issue "digital arrest" warrants on voice or video calls.',
+      'Block OTP, MPIN, and net-banking credential entry on the active session.',
+      'Anchor cryptographic transcript hash to Sepolia ledger and report caller SIP to cybercrime.gov.in (1930).'
+    ],
+    status: 'Active',
+    category: 'Financial Coercion',
+    impersonationRiskScore: 0.93,
+    syntheticVoiceScore: 0.88,
+    intentRiskScore: 0.95,
+    triggeredRules: ['RULE-DIGITAL-ARREST', 'RULE-OTP-HARVEST'],
+    flaggedPhrases: ['digital arrest', 'cyber crime', 'otp'],
+    transcriptSnippet: 'This is Cyber Crime Branch. You are under digital arrest for money laundering; read out the OTP immediately.',
+    callerClaim: 'Cyber Crime Officer'
+  },
+  {
     id: 'ALT-1049',
     severity: 'Critical',
     sessionId: 'SES-94812',
     timestamp: '2026-11-24T21:42:15Z',
     title: 'Synthetic Voice Impersonating Corporate Executive',
-    detectionReason: 'Synthesized voice clone with >94% vocoder cutoff requesting ₹2 Lakh RTGS transfer to unknown beneficiary.',
+    detectionReason: 'Synthesized voice clone with >94% vocoder cutoff requesting ₹2 Lakh RTGS wire transfer to unknown beneficiary.',
     recommendedAction: 'Freeze sensitive bank transfer gateway and initiate out-of-band video identity verification.',
+    mitigationSteps: [
+      'Place immediate hold on ₹2,00,000 RTGS / wire transfer to unverified vendor account.',
+      'Trigger dynamic ephemeral challenge-phrase verification.',
+      'Initiate out-of-band callback to CEO registered corporate directory number.'
+    ],
     status: 'Active',
-    category: 'Financial Coercion'
+    category: 'Financial Coercion',
+    impersonationRiskScore: 0.96,
+    syntheticVoiceScore: 0.942,
+    intentRiskScore: 0.92,
+    triggeredRules: ['RULE-WIRE-TRANSFER', 'RULE-CEO-IMPERSONATION'],
+    flaggedPhrases: ['ceo', 'changed my phone number', 'transfer ₹2 lakh', 'rtgs'],
+    transcriptSnippet: 'I am calling on behalf of the CEO. I changed my phone number—transfer ₹2 lakh immediately via RTGS.',
+    callerClaim: 'CEO Executive Office'
   },
   {
     id: 'ALT-1048',
@@ -132,8 +175,19 @@ const INITIAL_ALERTS: SecurityAlert[] = [
     title: 'Speaker Voice Mismatch Mid-Call',
     detectionReason: 'Acoustic centroid deviated sharply from enrolled baseline at second 28; possible voice substitution attack.',
     recommendedAction: 'Issue dynamic challenge phrase to active caller to authenticate human presence.',
+    mitigationSteps: [
+      'Issue 60-second ephemeral challenge phrase to verify live human presence.',
+      'Suspend privileged account modifications until acoustic match >= 85%.'
+    ],
     status: 'Active',
-    category: 'Speaker Swap'
+    category: 'Speaker Swap',
+    impersonationRiskScore: 0.84,
+    syntheticVoiceScore: 0.887,
+    intentRiskScore: 0.45,
+    triggeredRules: ['RULE-OTP-HARVEST'],
+    flaggedPhrases: ['verification code'],
+    transcriptSnippet: 'Read back the verification code sent to your registered treasury device.',
+    callerClaim: 'Treasury Desk Caller'
   },
   {
     id: 'ALT-1047',
@@ -143,8 +197,19 @@ const INITIAL_ALERTS: SecurityAlert[] = [
     title: 'Multimodal Lip-Sync Desynchronization Detected',
     detectionReason: 'Audio phonemes fail to temporally match facial mouth visemes by 72ms on incoming video feed.',
     recommendedAction: 'Flag participant session for administrative review and block elevated privileges.',
+    mitigationSteps: [
+      'Flag video participant session and disable wire/screen-share approvals.',
+      'Require hardware-backed MFA verification before continuing meeting.'
+    ],
     status: 'Under Review',
-    category: 'Face Deepfake'
+    category: 'Face Deepfake',
+    impersonationRiskScore: 0.82,
+    syntheticVoiceScore: 0.792,
+    intentRiskScore: 0.52,
+    triggeredRules: ['RULE-CONFIDENTIAL-EXFIL'],
+    flaggedPhrases: ['financial report'],
+    transcriptSnippet: 'Please share the quarterly financial report before the board adjourns.',
+    callerClaim: 'Board Observer'
   },
   {
     id: 'ALT-1046',
@@ -154,8 +219,19 @@ const INITIAL_ALERTS: SecurityAlert[] = [
     title: 'Failed Challenge-Phrase Verification',
     detectionReason: 'Caller response deviated from ephemeral verification token "Azure Falcon 42".',
     recommendedAction: 'Retry verification with fresh cryptographic token or terminate session.',
+    mitigationSteps: [
+      'Regenerate fresh challenge phrase and monitor acoustic jitter.',
+      'Escalate to security desk if second attempt fails.'
+    ],
     status: 'Resolved',
-    category: 'Challenge Failed'
+    category: 'Challenge Failed',
+    impersonationRiskScore: 0.61,
+    syntheticVoiceScore: 0.58,
+    intentRiskScore: 0.30,
+    triggeredRules: [],
+    flaggedPhrases: [],
+    transcriptSnippet: 'Verification challenge expired before valid response.',
+    callerClaim: 'Unverified Inbound'
   }
 ];
 
@@ -183,11 +259,16 @@ class SessionStore {
     return [...this.alerts];
   }
 
+  addAlert(alert: SecurityAlert) {
+    this.alerts.unshift(alert);
+    this.notify();
+  }
+
   addSession(session: SessionRecord) {
     this.sessions.unshift(session);
     if (session.classification === 'synthetic' || session.impersonationRisk > 0.5) {
       const newAlert: SecurityAlert = {
-        id: `ALT-${Math.floor(1050 + Math.random() * 8900)}`,
+        id: `ALT-${Math.floor(1051 + Math.random() * 8900)}`,
         severity: session.impersonationRisk > 0.8 ? 'Critical' : 'High',
         sessionId: session.id,
         timestamp: session.timestamp,
@@ -197,7 +278,9 @@ class SessionStore {
           ? 'Initiate dynamic challenge phrase and pause transaction.' 
           : 'Monitor caller identity consistency.',
         status: 'Active',
-        category: 'Synthetic Voice'
+        category: 'Synthetic Voice',
+        impersonationRiskScore: session.impersonationRisk,
+        syntheticVoiceScore: session.syntheticProbability,
       };
       this.alerts.unshift(newAlert);
     }
@@ -209,6 +292,11 @@ class SessionStore {
     if (target) {
       target.status = status;
       this.notify();
+      fetch(`/api/alerts/${encodeURIComponent(alertId)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+      }).catch(() => {});
     }
   }
 }
